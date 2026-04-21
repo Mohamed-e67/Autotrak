@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Autotrak — Votre carnet d'entretien intelligent</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #0a0a0a;
+      --white: #f5f0e8;
+      --cream: #ede8dc;
+      --orange: #e85c26;
+      --orange-light: #ff7a45;
+      --grey: #2a2a2a;
+      --grey-mid: #555;
+      --grey-light: #999;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 48px;
+      background: rgba(10,10,10,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 26px;
+      letter-spacing: 3px;
+      color: var(--white);
+    }
+    .logo span { color: var(--orange); }
+    nav a {
+      color: var(--grey-light);
+      text-decoration: none;
+      font-size: 13px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: color .2s;
+    }
+    nav a:hover { color: var(--white); }
+    .nav-cta {
+      background: var(--orange);
+      color: var(--white) !important;
+      padding: 10px 22px;
+      border-radius: 4px;
+      font-weight: 500 !important;
+      transition: background .2s !important;
+    }
+    .nav-cta:hover { background: var(--orange-light) !important; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 140px 48px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 80% 50%, rgba(232,92,38,0.12) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 60% at 10% 80%, rgba(232,92,38,0.06) 0%, transparent 60%);
+    }
+    .grid-lines {
+      position: absolute; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+    .hero-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 24px;
+      opacity: 0;
+      animation: fadeUp .6s .2s forwards;
+    }
+    .hero h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(72px, 10vw, 150px);
+      line-height: .92;
+      letter-spacing: 2px;
+      color: var(--white);
+      max-width: 900px;
+      opacity: 0;
+      animation: fadeUp .7s .35s forwards;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--orange);
+      -webkit-text-stroke: 0px;
+    }
+    .hero-sub {
+      margin-top: 32px;
+      font-size: 18px;
+      line-height: 1.6;
+      color: var(--grey-light);
+      max-width: 520px;
+      font-weight: 300;
+      opacity: 0;
+      animation: fadeUp .7s .5s forwards;
+    }
+    .hero-actions {
+      margin-top: 48px;
+      display: flex; align-items: center; gap: 24px;
+      flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp .7s .65s forwards;
+    }
+    .btn-primary {
+      background: var(--orange);
+      color: var(--white);
+      border: none;
+      padding: 16px 36px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: .5px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background .2s, transform .15s;
+      text-decoration: none;
+    }
+    .btn-primary:hover { background: var(--orange-light); transform: translateY(-2px); }
+    .hero-note {
+      font-size: 13px;
+      color: var(--grey-mid);
+    }
+    .hero-stat {
+      position: absolute; right: 48px; bottom: 80px;
+      text-align: right;
+      opacity: 0;
+      animation: fadeUp .7s .8s forwards;
+    }
+    .hero-stat .num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 72px;
+      color: var(--orange);
+      line-height: 1;
+    }
+    .hero-stat .label {
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--grey-mid);
+    }
+
+    /* ── STRIP ── */
+    .strip {
+      background: var(--orange);
+      padding: 16px 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .strip-inner {
+      display: inline-flex; gap: 60px;
+      animation: marquee 18s linear infinite;
+    }
+    .strip span {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 18px;
+      letter-spacing: 3px;
+      color: var(--black);
+    }
+    .strip span.dot { opacity: .4; }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* ── FEATURES ── */
+    .features {
+      padding: 120px 48px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .section-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 20px;
+    }
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(40px, 5vw, 72px);
+      letter-spacing: 2px;
+      line-height: 1;
+      color: var(--white);
+      margin-bottom: 64px;
+    }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2px;
+    }
+    .feat-card {
+      background: var(--grey);
+      padding: 40px 36px;
+      transition: background .2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .feat-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: var(--orange);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .3s;
+    }
+    .feat-card:hover { background: #333; }
+    .feat-card:hover::before { transform: scaleX(1); }
+    .feat-icon {
+      font-size: 32px;
+      margin-bottom: 20px;
+      display: block;
+    }
+    .feat-card h3 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 24px;
+      letter-spacing: 1px;
+      color: var(--white);
+      margin-bottom: 12px;
+    }
+    .feat-card p {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--grey-light);
+    }
+
+    /* ── HOW ── */
+    .how {
+      padding: 120px 48px;
+      background: var(--grey);
+    }
+    .how-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+    .steps { display: flex; flex-direction: column; gap: 0; }
+    .step {
+      display: flex; gap: 24px; align-items: flex-start;
+      padding: 32px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      position: relative;
+    }
+    .step-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 48px;
+      color: var(--orange);
+      line-height: 1;
+      min-width: 56px;
+    }
+    .step h4 {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      font-size: 17px;
+      color: var(--white);
+      margin-bottom: 6px;
+    }
+    .step p {
+      font-size: 14px;
+      color: var(--grey-light);
+      line-height: 1.6;
+    }
+    .mockup {
+      background: var(--black);
+      border-radius: 12px;
+      padding: 28px;
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+    }
+    .mockup-bar {
+      display: flex; gap: 6px; margin-bottom: 20px;
+    }
+    .mockup-bar span {
+      width: 10px; height: 10px; border-radius: 50%;
+    }
+    .mockup-bar span:nth-child(1) { background: #ff5f57; }
+    .mockup-bar span:nth-child(2) { background: #febc2e; }
+    .mockup-bar span:nth-child(3) { background: #28c840; }
+    .mockup-car {
+      background: var(--grey);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .mockup-car-name { font-weight: 500; font-size: 15px; }
+    .mockup-car-sub { font-size: 12px; color: var(--grey-light); margin-top: 2px; }
+    .badge {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-family: 'DM Mono', monospace;
+    }
+    .badge-ok { background: rgba(40,200,64,.15); color: #28c840; }
+    .badge-warn { background: rgba(254,188,46,.15); color: #febc2e; }
+    .badge-late { background: rgba(232,92,38,.2); color: var(--orange-light); }
+    .mockup-alert {
+      background: rgba(232,92,38,0.1);
+      border: 1px solid rgba(232,92,38,0.3);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-top: 16px;
+      font-size: 13px;
+      color: var(--orange-light);
+    }
+    .mockup-alert strong { font-weight: 500; }
+
+    /* ── PRICING ── */
+    .pricing {
+      padding: 120px 48px;
+      max-width: 900px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .plans {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      margin-top: 56px;
+    }
+    .plan {
+      background: var(--grey);
+      padding: 48px 40px;
+      text-align: left;
+      position: relative;
+    }
+    .plan.featured {
+      background: var(--orange);
+    }
+    .plan-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--grey-light);
+      margin-bottom: 16px;
+    }
+    .plan.featured .plan-tag { color: rgba(255,255,255,0.7); }
+    .plan-price {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 64px;
+      line-height: 1;
+      color: var(--white);
+      margin-bottom: 4px;
+    }
+    .plan-price span {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 18px;
+      font-weight: 300;
+    }
+    .plan-desc {
+      font-size: 13px;
+      color: var(--grey-light);
+      margin-bottom: 32px;
+      line-height: 1.5;
+    }
+    .plan.featured .plan-desc { color: rgba(255,255,255,0.75); }
+    .plan-features { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .plan-features li {
+      font-size: 14px;
+      color: var(--grey-light);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .plan.featured .plan-features li { color: rgba(255,255,255,0.85); }
+    .plan-features li::before {
+      content: '✓';
+      color: var(--orange);
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .plan.featured .plan-features li::before { color: var(--white); }
+    .plan-btn {
+      display: block;
+      margin-top: 40px;
+      padding: 14px;
+      text-align: center;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: .5px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: opacity .2s;
+    }
+    .plan-btn:hover { opacity: .85; }
+    .plan .plan-btn {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.2);
+      color: var(--white);
+    }
+    .plan.featured .plan-btn {
+      background: var(--black);
+      color: var(--white);
+      border: none;
+    }
+
+    /* ── CTA ── */
+    .cta-section {
+      padding: 120px 48px;
+      background: var(--grey);
+      text-align: center;
+    }
+    .cta-section h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(40px, 6vw, 90px);
+      letter-spacing: 2px;
+      line-height: 1;
+      color: var(--white);
+      margin-bottom: 20px;
+    }
+    .cta-section h2 em { font-style: normal; color: var(--orange); }
+    .cta-section p {
+      font-size: 16px;
+      color: var(--grey-light);
+      margin-bottom: 48px;
+      max-width: 480px;
+      margin-left: auto; margin-right: auto;
+    }
+    .email-form {
+      display: flex; gap: 0; max-width: 480px;
+      margin: 0 auto;
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .email-form input {
+      flex: 1;
+      background: var(--black);
+      border: none;
+      padding: 16px 20px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--white);
+      outline: none;
+    }
+    .email-form input::placeholder { color: var(--grey-mid); }
+    .email-form button {
+      background: var(--orange);
+      color: var(--white);
+      border: none;
+      padding: 16px 28px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background .2s;
+      white-space: nowrap;
+    }
+    .email-form button:hover { background: var(--orange-light); }
+    .form-note {
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--grey-mid);
+    }
+    .success-msg {
+      display: none;
+      color: #28c840;
+      font-size: 15px;
+      margin-top: 16px;
+      font-weight: 500;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 40px 48px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    footer p { font-size: 13px; color: var(--grey-mid); }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 16px 24px; }
+      nav a:not(.nav-cta) { display: none; }
+      .hero { padding: 120px 24px 80px; }
+      .hero-stat { display: none; }
+      .features, .pricing, .cta-section { padding: 80px 24px; }
+      .how { padding: 80px 24px; }
+      .how-inner { grid-template-columns: 1fr; gap: 48px; }
+      .plans { grid-template-columns: 1fr; }
+      .email-form { flex-direction: column; border-radius: 6px; }
+      .email-form button { border-radius: 0 0 6px 6px; }
+      footer { flex-direction: column; gap: 12px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Auto<span>trak</span></div>
+  <div style="display:flex;gap:32px;align-items:center;">
+    <a href="#features">Fonctionnalités</a>
+    <a href="#pricing">Tarifs</a>
+    <a href="#cta" class="nav-cta">Démarrer gratuitement</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="grid-lines"></div>
+  <div style="position:relative;z-index:1;">
+    <p class="hero-tag">🚗 Carnet d'entretien intelligent</p>
+    <h1>Ne ratez plus <em>jamais</em> un entretien</h1>
+    <p class="hero-sub">Autotrak centralise l'historique de vos véhicules et vous alerte automatiquement avant chaque échéance — vidange, contrôle technique, pneus et plus.</p>
+    <div class="hero-actions">
+      <a href="#cta" class="btn-primary">Essayer gratuitement</a>
+      <p class="hero-note">✓ Sans carte bancaire &nbsp;·&nbsp; ✓ 1 véhicule offert</p>
+    </div>
+  </div>
+  <div class="hero-stat" style="position:relative;z-index:1;">
+    <div class="num">3×</div>
+    <div class="label">moins de pannes<br>avec un suivi régulier</div>
+  </div>
+</section>
+
+<!-- STRIP -->
+<div class="strip">
+  <div class="strip-inner">
+    <span>VIDANGE</span><span class="dot">◆</span>
+    <span>CONTRÔLE TECHNIQUE</span><span class="dot">◆</span>
+    <span>PNEUS</span><span class="dot">◆</span>
+    <span>FREINS</span><span class="dot">◆</span>
+    <span>COURROIE</span><span class="dot">◆</span>
+    <span>ASSURANCE</span><span class="dot">◆</span>
+    <span>FILTRES</span><span class="dot">◆</span>
+    <span>BATTERIE</span><span class="dot">◆</span>
+    <!-- dupliqué pour boucle -->
+    <span>VIDANGE</span><span class="dot">◆</span>
+    <span>CONTRÔLE TECHNIQUE</span><span class="dot">◆</span>
+    <span>PNEUS</span><span class="dot">◆</span>
+    <span>FREINS</span><span class="dot">◆</span>
+    <span>COURROIE</span><span class="dot">◆</span>
+    <span>ASSURANCE</span><span class="dot">◆</span>
+    <span>FILTRES</span><span class="dot">◆</span>
+    <span>BATTERIE</span><span class="dot">◆</span>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <p class="section-label">// Ce que vous obtenez</p>
+  <h2 class="section-title">Tout ce qu'il faut<br>pour protéger votre auto</h2>
+  <div class="features-grid">
+    <div class="feat-card">
+      <span class="feat-icon">🔔</span>
+      <h3>Alertes automatiques</h3>
+      <p>Recevez un email ou SMS avant chaque échéance. Paramétrez vos délais de rappel selon vos habitudes.</p>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">📋</span>
+      <h3>Historique complet</h3>
+      <p>Centralisez toutes vos interventions avec date, kilométrage, garage et coût. Retrouvez tout en un clic.</p>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">🚘</span>
+      <h3>Multi-véhicules</h3>
+      <p>Gérez toute la famille ou votre flotte depuis un seul tableau de bord. Chaque voiture a son profil dédié.</p>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">📊</span>
+      <h3>Coût de possession</h3>
+      <p>Visualisez combien vous coûte réellement votre véhicule chaque mois. Budgétisez sans mauvaises surprises.</p>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">📱</span>
+      <h3>Accessible partout</h3>
+      <p>Application web responsive, disponible sur mobile, tablette et ordinateur. Vos données toujours avec vous.</p>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">🔒</span>
+      <h3>Données sécurisées</h3>
+      <p>Vos informations sont chiffrées et sauvegardées automatiquement. Exportez vos données à tout moment.</p>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how">
+  <div class="how-inner">
+    <div>
+      <p class="section-label">// Comment ça marche</p>
+      <h2 class="section-title">Prêt en<br>3 minutes</h2>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">01</div>
+          <div>
+            <h4>Ajoutez votre véhicule</h4>
+            <p>Entrez la marque, le modèle et l'année. Autotrak pré-remplit les intervalles d'entretien recommandés.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">02</div>
+          <div>
+            <h4>Renseignez le dernier entretien</h4>
+            <p>Date et kilométrage de votre dernière vidange, CT ou remplacement de pneus. C'est tout.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">03</div>
+          <div>
+            <h4>Recevez vos alertes</h4>
+            <p>On s'occupe du reste. Vous recevez un rappel au bon moment, sans y penser.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="mockup">
+      <div class="mockup-bar">
+        <span></span><span></span><span></span>
+      </div>
+      <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--grey-light);margin-bottom:16px;letter-spacing:1px;">MES VÉHICULES</div>
+      <div class="mockup-car">
+        <div>
+          <div class="mockup-car-name">Renault Clio IV</div>
+          <div class="mockup-car-sub">87 430 km · 2019</div>
+        </div>
+        <span class="badge badge-ok">À jour</span>
+      </div>
+      <div class="mockup-car">
+        <div>
+          <div class="mockup-car-name">Peugeot 308</div>
+          <div class="mockup-car-sub">112 800 km · 2017</div>
+        </div>
+        <span class="badge badge-warn">Bientôt</span>
+      </div>
+      <div class="mockup-car">
+        <div>
+          <div class="mockup-car-name">Citroën C3</div>
+          <div class="mockup-car-sub">54 200 km · 2021</div>
+        </div>
+        <span class="badge badge-late">En retard</span>
+      </div>
+      <div class="mockup-alert">
+        <strong>⚠️ Rappel :</strong> Contrôle technique de la Peugeot 308 dans 23 jours.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <p class="section-label">// Tarifs simples</p>
+  <h2 class="section-title">Commencez gratuitement</h2>
+  <div class="plans">
+    <div class="plan">
+      <p class="plan-tag">Gratuit · Pour toujours</p>
+      <div class="plan-price">0€<span>/mois</span></div>
+      <p class="plan-desc">Parfait pour gérer votre véhicule personnel sans engagement.</p>
+      <ul class="plan-features">
+        <li>1 véhicule inclus</li>
+        <li>Alertes email</li>
+        <li>Historique complet</li>
+        <li>Accès mobile</li>
+      </ul>
+      <a href="#cta" class="plan-btn">Commencer gratuitement</a>
+    </div>
+    <div class="plan featured">
+      <p class="plan-tag">Pro · Le plus populaire</p>
+      <div class="plan-price">4€<span>/mois</span></div>
+      <p class="plan-desc">Pour les familles et les passionnés qui gèrent plusieurs véhicules.</p>
+      <ul class="plan-features">
+        <li>Véhicules illimités</li>
+        <li>Alertes email + SMS</li>
+        <li>Suivi des coûts</li>
+        <li>Export PDF</li>
+        <li>Support prioritaire</li>
+      </ul>
+      <a href="#cta" class="plan-btn">Essayer 30 jours gratuits</a>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="cta">
+  <h2>Protégez votre <em>voiture</em><br>dès aujourd'hui</h2>
+  <p>Rejoignez les premiers utilisateurs et obtenez 3 mois Pro offerts au lancement.</p>
+  <div class="email-form" id="emailForm">
+    <input type="email" id="emailInput" placeholder="votre@email.fr" />
+    <button onclick="handleSubmit()">Je veux accès en avant-première</button>
+  </div>
+  <p class="form-note">🔒 Pas de spam. Désinscription en un clic.</p>
+  <p class="success-msg" id="successMsg">🎉 Super ! On vous contacte dès le lancement.</p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="logo" style="font-size:20px;">Auto<span style="color:var(--orange);">trak</span></div>
+  <p>© 2025 Autotrak · Fait avec ❤️ en France</p>
+</footer>
+
+<script>
+  function handleSubmit() {
+    const email = document.getElementById('emailInput').value;
+    if (!email || !email.includes('@')) {
+      document.getElementById('emailInput').style.borderBottom = '2px solid var(--orange)';
+      document.getElementById('emailInput').placeholder = 'Entrez un email valide';
+      return;
+    }
+    document.getElementById('emailForm').style.display = 'none';
+    document.querySelector('.form-note').style.display = 'none';
+    document.getElementById('successMsg').style.display = 'block';
+    console.log('Email collecté:', email);
+  }
+
+  document.getElementById('emailInput').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') handleSubmit();
+  });
+
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(el => {
+      if (el.isIntersecting) {
+        el.target.style.opacity = '1';
+        el.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.feat-card, .step, .plan').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'opacity .5s ease, transform .5s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
